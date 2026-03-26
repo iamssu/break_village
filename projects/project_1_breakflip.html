@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BREAKFLIP - 모바일 암기장</title>
+  <style>
+    :root{
+      --bg:#eceff4;--panel:#fff;--soft:#f6f7fb;--line:#e6e8ee;--text:#111827;--muted:#77808f;
+      --primary:#4f6de6;--primary-soft:#eef2ff;--green:#16a34a;--green-soft:#edfdf3;
+      --amber:#f59e0b;--amber-soft:#fff8e8;--red:#ef4444;--red-soft:#fff1f2;--shadow:0 12px 28px rgba(17,24,39,.07)
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif;color:var(--text)}
+    body{display:flex;justify-content:center;align-items:center}
+    .phone{width:100vw;height:100vh;background:#f5f5f5;display:flex;flex-direction:column;overflow:hidden;position:relative}
+    @media (min-width:780px){body{padding:22px}.phone{width:392px;height:min(844px,calc(100vh - 44px));border-radius:40px;box-shadow:0 0 0 1px rgba(255,255,255,.65),0 24px 70px rgba(0,0,0,.18)}}
+    .status{height:32px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#f5f5f5;color:#111;font-size:12px;font-weight:800;flex-shrink:0}
+    .topbar{padding:10px 18px 12px;background:#f5f5f5;border-bottom:1px solid #ececec;flex-shrink:0}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:34px;height:34px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+    .title1{font-size:17px;font-weight:900;letter-spacing:-.02em}
+    .title2{font-size:11px;color:#8a8f98;font-weight:700;margin-top:2px}
+    .hero{margin-top:12px}.hero h1{margin:0;font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em}
+    .main{flex:1;overflow:auto;background:#f5f5f5;padding:12px 16px calc(124px + env(safe-area-inset-bottom, 0px));padding-bottom:calc(124px + env(safe-area-inset-bottom, 0px))}
+    .screen{display:none}.screen.active{display:block}
+    .card,.topic,.head-panel,.review-card{background:#fff;border:1px solid #ececec;border-radius:22px;box-shadow:none}
+    .card,.head-panel,.review-card{padding:16px;margin-bottom:14px}
+    .section-title{font-size:12px;color:#9096a0;font-weight:900;letter-spacing:-.01em;margin:0 0 10px}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .stat{background:#f8fbff;border:1px solid #e6edf7;border-radius:16px;padding:12px}
+    .stat .k{font-size:11px;color:var(--muted);font-weight:800;margin-bottom:6px}.stat .v{font-size:20px;font-weight:900}
+    .topic-list{display:flex;flex-direction:column;gap:12px}
+    .topic{padding:16px}
+    .topic-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .topic-name{font-size:18px;font-weight:900;line-height:1.3;letter-spacing:-.02em}
+    .topic-desc{font-size:13px;color:#666;line-height:1.45;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .meta-row,.pills,.toggle-row,.pack-list,.nav-row{display:flex;gap:8px;flex-wrap:wrap}
+    .badge,.pill,.pack-btn,.chip{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}
+    .badge{background:#f4f4f5;color:#4b5563}
+    .badge.selected{background:var(--primary-soft);color:var(--primary)}
+    .pill{padding:6px 10px;background:#f7f7f8;border:1px solid #ececec;font-size:11px;color:#4b5563}
+    .topic-actions{display:flex;gap:8px;margin-top:12px}
+    .topic-actions button,.btn,.pack-btn{border:none;cursor:pointer;font-weight:900}
+    .topic-actions button{flex:1;height:42px;border-radius:999px;background:#fff;border:1px solid #e5e7eb;font-size:13px;color:#334155}
+    .btn{border-radius:16px;height:48px;font-size:15px}
+    .btn.primary{background:var(--primary);color:#fff}.btn.secondary{background:#fff;color:#334155;border:1px solid #dedede}.btn.ghost{background:var(--primary-soft);color:var(--primary)}.btn.red{background:var(--red-soft);color:#b91c1c;border:1px solid #fecdd3}
+    .head-panel .mini{font-size:11px;letter-spacing:.02em;font-weight:900;color:#8a8f98}.head-panel h2{margin:2px 0 0;font-size:28px;line-height:1.15;font-weight:900;letter-spacing:-.03em}
+    .progress{height:8px;border-radius:999px;background:#eceff4;overflow:hidden;margin-top:14px}.progress span{display:block;height:100%;width:0;background:var(--primary)}
+    .note-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .pack-btn{background:#fff;border:1px solid #e6e8ee;color:#5b6472;padding:9px 12px}
+    .pack-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+    .mini-card{background:#fff;border:1px solid #e7edf6;border-radius:16px;padding:12px 13px;margin-bottom:8px}.mini-card .a{font-size:13px;font-weight:900}.mini-card .b{font-size:11px;color:var(--muted);line-height:1.55;margin-top:5px}
+    .mini-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .tag{padding:6px 10px;border-radius:999px;font-size:11px;font-weight:900}.tag.red{background:var(--red-soft);color:#b91c1c}.tag.amber{background:var(--amber-soft);color:#b45309}.tag.green{background:var(--green-soft);color:#047857}
+    .empty{background:#fff;border:1px dashed #dbe3ef;border-radius:20px;padding:28px 16px;text-align:center;color:#64748b}
+    .review-card{padding:16px}.idx{font-size:12px;color:var(--muted);font-weight:900;margin-bottom:12px}
+    .review-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+    .tool-buttons{display:flex;gap:8px}.tool-btn{height:42px;border-radius:12px;border:1px solid #e6edf7;background:#fff;font-size:12px;font-weight:900;color:#334155;padding:0 14px}.tool-btn.active{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+    .word-box{border-radius:22px;background:#fbfbfc;border:1.5px solid #ececef;padding:20px 16px 16px;min-height:312px;overflow:hidden;position:relative;transition:border-color .18s ease, box-shadow .18s ease, background .18s ease}
+    .word-box.selected-wrong{border-color:#fca5a5;box-shadow:0 0 0 4px rgba(239,68,68,.10);background:#fff8f8}.word-box.selected-normal{border-color:#fcd34d;box-shadow:0 0 0 4px rgba(245,158,11,.12);background:#fffdf7}.word-box.selected-perfect{border-color:#86efac;box-shadow:0 0 0 4px rgba(34,197,94,.12);background:#f7fff9}
+    .word-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:900}.word-main{font-size:32px;line-height:1.23;font-weight:900;letter-spacing:-.03em;margin:12px 0 6px}.word-sub{font-size:12px;color:var(--muted);line-height:1.55}
+    .peek-wrap{margin-top:16px;padding:14px;background:#f2f7ff;border:1px solid #dce9ff;border-radius:18px}
+    .peek-title{font-size:11px;color:var(--muted);font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+    .peek-content{margin-top:8px;background:#f8fbff;border:1px solid #e6edf7;border-radius:18px;padding:16px;min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;touch-action:none;user-select:none;--peek-progress:0}
+    .peek-text{font-size:22px;line-height:1.45;font-weight:900;opacity:calc(.12 + (var(--peek-progress) * .88));filter:blur(calc(13px * (1 - var(--peek-progress))));transition:filter .14s ease, opacity .14s ease}
+    .peek-content.revealed{--peek-progress:1}.peek-content.revealed .peek-text{opacity:1;filter:blur(0)}
+    .hint-box{margin-top:12px;padding:12px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:16px}.hint-box .t1{font-size:12px;font-weight:900;color:#b45309;margin-bottom:4px}.hint-box .t2{font-size:12px;line-height:1.6;color:#92400e}
+    .nav-row{margin-top:12px}.nav-row button{flex:1;height:44px;border:none;border-radius:14px;font-size:14px;font-weight:900}.nav-row .prev{background:#fff;border:1px solid #e5e7eb;color:#334155}.nav-row .next{background:#eef2ff;color:#a0a8d8;border:1px solid #dfe4ff}.nav-row .next.enabled{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .answer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.grade{height:56px;border:1px solid #ececec;border-radius:16px;color:#111;font-size:14px;font-weight:900;cursor:pointer;background:#fff;transition:.18s}.grade span{display:block;font-size:11px;font-weight:800;opacity:.72;margin-top:4px}.grade.active.g-red{border-color:#f87171;background:#fff5f5;box-shadow:0 0 0 3px rgba(239,68,68,.10)}.grade.active.g-amber{border-color:#fbbf24;background:#fff9eb;box-shadow:0 0 0 3px rgba(245,158,11,.10)}.grade.active.g-green{border-color:#4ade80;background:#f3fff7;box-shadow:0 0 0 3px rgba(34,197,94,.10)}
+    .input,.textarea,.select{width:100%;border:1.5px solid #dbe3ef;border-radius:14px;background:#fff;color:#111827;padding:14px;font-size:15px;outline:none}.input:focus,.textarea:focus,.select:focus{border-color:#93c5fd;box-shadow:0 0 0 4px rgba(59,130,246,.12)}.textarea{min-height:180px;resize:vertical;line-height:1.6}
+    .small{font-size:12px;color:var(--muted);line-height:1.6}
+    .toast{position:absolute;left:50%;bottom:94px;transform:translateX(-50%) translateY(20px);background:rgba(15,17,23,.9);color:#fff;padding:12px 16px;border-radius:999px;font-size:12px;font-weight:900;opacity:0;pointer-events:none;transition:.22s;z-index:60;white-space:nowrap;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .bottom-nav{position:absolute;left:0;right:0;bottom:0;min-height:84px;padding:8px 6px calc(12px + env(safe-area-inset-bottom, 0px));background:#fff;border-top:1px solid #ededed;display:grid;grid-template-columns:repeat(4,1fr);z-index:30;box-shadow:0 -8px 24px rgba(17,24,39,.05)}.nav-btn{border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#9aa1aa;font-size:11px;font-weight:900;min-height:64px}.nav-btn.active{color:var(--primary)}.nav-icon{font-size:19px}.modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.42);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:80}.modal-backdrop.show{display:flex}.sheet{width:100%;max-height:min(78vh,720px);background:#fff;border-radius:24px 24px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom, 0px));box-shadow:0 -10px 35px rgba(15,23,42,.18);overflow:auto}.sheet-handle{width:52px;height:5px;border-radius:999px;background:#d7dce6;margin:0 auto 14px}.sheet-title{font-size:18px;font-weight:900;letter-spacing:-.02em}.sheet-sub{font-size:12px;color:#7b8493;margin:6px 0 14px}.sheet-list{display:flex;flex-direction:column;gap:10px}.sheet-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #e9edf4;border-radius:18px;background:#f9fbff;cursor:pointer}.sheet-option.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px rgba(79,109,230,.12)}.sheet-main{min-width:0}.sheet-name{font-size:15px;font-weight:900;letter-spacing:-.01em}.sheet-meta{font-size:12px;color:#667085;margin-top:4px}.sheet-badge{padding:8px 10px;border-radius:999px;background:#fff;border:1px solid #e6e8ee;font-size:11px;font-weight:900;color:#526071;flex-shrink:0}.sheet-targets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}.sheet-target{padding:8px 12px;border-radius:999px;background:#f6f7fb;border:1px solid #e7ebf2;font-size:12px;font-weight:900;color:#435062}.sheet-target.active{background:var(--primary-soft);border-color:#cfd8ff;color:var(--primary)}.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.sheet-note-preview{margin-top:14px;padding:14px;border-radius:16px;background:#f8fafc;border:1px solid #e9edf4}.sheet-note-preview .preview-title{font-size:13px;font-weight:900;margin-bottom:8px}.sheet-note-preview .preview-items{font-size:12px;color:#697386;line-height:1.6}.share-log-box{margin-top:10px}.share-log-item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #eef1f5}.share-log-item:first-child{border-top:none}.share-log-meta{font-size:12px;color:#717b8c}.share-log-title{font-size:13px;font-weight:900}
+
+    [data-theme="ocean"]{--primary:#4f6de6;--primary-soft:#eef2ff;--bg:#eceff4;--soft:#f6f7fb}
+    [data-theme="forest"]{--primary:#0f8b6d;--primary-soft:#e8fbf4;--bg:#edf5f1;--soft:#f3fbf8}
+    [data-theme="sunset"]{--primary:#e67e22;--primary-soft:#fff2e8;--bg:#f7efe9;--soft:#fff7f2}
+    .profile-hero{display:flex;gap:14px;align-items:center}
+    .profile-avatar{width:64px;height:64px;border-radius:22px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;border:1px solid #dbe7ff}
+    .profile-main{flex:1;min-width:0}
+    .profile-name{font-size:22px;font-weight:900;letter-spacing:-.03em}
+    .profile-id{font-size:12px;color:var(--muted);font-weight:800;margin-top:4px}
+    .profile-subactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .mini-btn{height:34px;padding:0 12px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;color:#334155;font-size:12px;font-weight:900;cursor:pointer}
+    .list-card{background:#fff;border:1px solid #ececec;border-radius:18px;padding:14px 14px;margin-top:10px}
+    .list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #f0f2f6}
+    .list-row:last-child{border-bottom:none;padding-bottom:0}
+    .list-row:first-child{padding-top:0}
+    .list-main{min-width:0;flex:1}
+    .list-title{font-size:14px;font-weight:900;color:#111827}
+    .list-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+    .list-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tiny-btn{height:30px;padding:0 10px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;color:#334155;font-size:11px;font-weight:900;cursor:pointer}
+    .tiny-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .count-badge{padding:6px 10px;border-radius:999px;background:#f6f7fb;border:1px solid #e6e8ee;color:#475569;font-size:11px;font-weight:900}
+    .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .theme-item{border:1px solid #e6e8ee;border-radius:16px;padding:10px;background:#fff;cursor:pointer}
+    .theme-item.active{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,109,230,.12)}
+    .theme-preview{height:46px;border-radius:12px;margin-bottom:8px;border:1px solid #ececec}
+    .theme-preview.ocean{background:linear-gradient(135deg,#eef2ff,#ffffff)}
+    .theme-preview.forest{background:linear-gradient(135deg,#e8fbf4,#ffffff)}
+    .theme-preview.sunset{background:linear-gradient(135deg,#fff2e8,#ffffff)}
+    .theme-name{font-size:12px;font-weight:900}
+    .history-box{display:none;margin-top:10px}
+    .history-box.show{display:block}
+    .friend-chip{padding:6px 10px;border-radius:999px;background:#f8fbff;border:1px solid #e6edf7;color:#46607a;font-size:11px;font-weight:900}
+
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● ◔ ▰</span></div>
+    <div class="topbar">
+      <div class="brand"><div class="logo">B</div><div><div class="title1">BREAKFLIP</div><div class="title2">BSPROJECT 1 · 주제별 반복 암기</div></div></div>
+      <div class="hero"><h1 id="heroTitle">노트 홈</h1></div>
+    </div>
+    <div class="main">
+      <section class="screen active" id="screen-home">
+        <div class="card">
+          <div class="section-title">오늘의 학습 현황</div>
+          <div class="stats">
+            <div class="stat"><div class="k">전체 단어수</div><div class="v" id="ovTotalWords">0</div></div>
+            <div class="stat"><div class="k">카드팩</div><div class="v" id="ovCardPacks">0</div></div>
+            <div class="stat"><div class="k">리마인드 횟수</div><div class="v" id="ovRemindCount">0</div></div>
+            <div class="stat"><div class="k">암기 필요</div><div class="v" id="ovNeedMemorize">0</div></div>
+            <div class="stat"><div class="k">암기 완료</div><div class="v" id="ovCompleted">0</div></div>
+            <div class="stat"><div class="k">테스트</div><div class="v" id="ovTests">0</div></div>
+          </div>
+        </div>
+        <div class="section-title" style="margin-top:16px">주제별 노트</div>
+        <div class="topic-list" id="topicList"></div>
+      </section>
+
+      <section class="screen" id="screen-note">
+        <div class="head-panel">
+          <div class="mini">주제별 노트</div>
+          <h2 id="noteTitle">노트명</h2>
+          <div class="progress"><span id="noteProgress"></span></div>
+        </div>
+        <div class="card">
+          <div class="section-title">현재 노트 현황</div>
+          <div class="stats">
+            <div class="stat"><div class="k">전체 단어수</div><div class="v" id="noteTotal">0</div></div>
+            <div class="stat"><div class="k">카드팩</div><div class="v" id="notePacks">0</div></div>
+            <div class="stat"><div class="k">리마인드 횟수</div><div class="v" id="noteRemindCount">0</div></div>
+            <div class="stat"><div class="k">암기 필요</div><div class="v" id="noteNeed">0</div></div>
+            <div class="stat"><div class="k">암기 완료</div><div class="v" id="noteDone">0</div></div>
+            <div class="stat"><div class="k">테스트</div><div class="v" id="noteTests">0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">카드팩 선택</div>
+          <div class="pack-list" id="packList"></div>
+          <div style="height:12px"></div>
+          <div class="note-tools">
+            <button class="btn primary" id="openPackTestBtn">현재 카드팩 테스트</button>
+            <button class="btn ghost" id="organizeBtn">리마인드</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">현재 카드팩 목록</div>
+          <div id="currentPackPreview"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-review">
+        <div class="head-panel">
+          <div class="mini">테스팅</div>
+          <h2 id="reviewHeadTitle">단어 카드</h2>
+          <div class="progress"><span id="reviewProgress"></span></div>
+          <div class="small" id="reviewPackProgress" style="margin-top:8px">1팩 / 1팩 · 1 / 10</div>
+        </div>
+        <div class="review-card">
+          <div class="review-toolbar">
+            <div class="idx" id="reviewIdx">1 / 1</div>
+            <div class="tool-buttons">
+              <button class="tool-btn" id="reverseBtn">반대</button>
+              <button class="tool-btn" id="fullToggleBtn">전체보기</button>
+            </div>
+          </div>
+          <div class="word-box" id="reviewWordBox">
+            <div class="word-badge" id="reviewBadge">초기 학습</div>
+            <div class="word-main" id="reviewWord">resume</div>
+            <div class="word-sub" id="reviewSub">쪼아보기 영역을 마우스로 드래그해 확인한 뒤 평가하세요.</div>
+            <div class="mini-tags" style="margin-top:12px">
+              <span class="tag red" id="histWrong">틀림 0회</span>
+              <span class="tag amber" id="histNormal">보통 0회</span>
+              <span class="tag green" id="histPerfect">완벽 0회</span>
+            </div>
+            <div class="peek-wrap">
+              <div class="peek-title" id="peekLabel">쪼아보기</div>
+              <div class="peek-content" id="peekContent"><div class="peek-text" id="peekText">이력서</div></div>
+            </div>
+            <div class="hint-box">
+              <div class="t1">진행 안내</div>
+              <div class="t2" id="algoText">평가를 선택해야 다음 카드로 이동할 수 있습니다.</div>
+            </div>
+          </div>
+          <div class="nav-row">
+            <button class="prev" id="reviewPrevBtn">이전 카드</button>
+            <button class="next" id="reviewNextBtn" disabled>다음 카드</button>
+          </div>
+          <div class="answer-grid">
+            <button class="grade g-red" data-review-grade="wrong">틀림<span>빠르게 재출제</span></button>
+            <button class="grade g-amber" data-review-grade="normal">보통<span>리마인드 유지</span></button>
+            <button class="grade g-green" data-review-grade="perfect">완벽<span>분리 후보</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-profile">
+        <div class="card">
+          <div class="section-title">내 정보</div>
+          <div class="profile-hero">
+            <div class="profile-avatar" id="profileEmojiLarge">😎</div>
+            <div class="profile-main">
+              <div class="profile-name" id="profileNicknameTop">00000</div>
+              <div class="profile-id" id="profileUserId">BF-0000 · 로그인 가정 계정</div>
+              <div class="profile-subactions">
+                <button class="mini-btn" id="editNicknameBtn">별명 수정</button>
+                <button class="mini-btn" id="editEmojiBtn">이모티콘 수정</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">포인트</div>
+          <div class="stats">
+            <div class="stat"><div class="k">보유 포인트</div><div class="v" id="profilePoints">999</div></div>
+            <div class="stat"><div class="k">연속 출석</div><div class="v" id="profileStreak">0일</div></div>
+          </div>
+          <div style="height:10px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn primary" id="pointHistoryBtn">내역보기</button>
+            <button class="btn ghost" id="attendanceBtn">출석 미션</button>
+          </div>
+          <div class="history-box" id="pointHistoryBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">컬렉션 관리</div>
+          <div class="list-card">
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">출석 미션</div>
+                <div class="list-desc" id="attendanceDesc">오늘 출석하고 포인트를 받으세요.</div>
+              </div>
+              <div class="list-actions">
+                <span class="count-badge" id="attendanceState">대기</span>
+                <button class="tiny-btn primary" id="attendanceBtn2">체크</button>
+              </div>
+            </div>
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">일일 미션</div>
+                <div class="list-desc" id="dailyMissionDesc">오늘 테스트 10카드 완료 시 보상 지급</div>
+              </div>
+              <div class="list-actions">
+                <span class="count-badge" id="dailyMissionState">진행중</span>
+                <button class="tiny-btn" id="dailyMissionBtn">받기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">개인정보</div>
+          <div class="list-card">
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">별명</div>
+                <div class="list-desc" id="profileNicknameInline">00000</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="editNicknameBtn2">수정하기</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">프로필 이모티콘</div>
+                <div class="list-desc" id="profileEmojiInline">😎</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="editEmojiBtn2">수정하기</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">공유 관리</div>
+          <div class="list-card">
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">친구 공유</div>
+                <div class="list-desc" id="shareFriendDesc">선택 노트 기준 공유 준비</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="shareFriendBtn">공유</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">그룹 공유</div>
+                <div class="list-desc" id="shareGroupDesc">가입 그룹으로 공유할 수 있어요.</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="shareGroupBtn">공유</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">전체 공유</div>
+                <div class="list-desc" id="sharePublicDesc">전체 공개 노트 수 0</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="sharePublicBtn">공개</button></div>
+            </div>
+          </div>
+          <div class="share-log-box">
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">최근 공유 내역</div>
+                <div class="list-desc" id="shareLogSummary">아직 공유 내역이 없습니다.</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="toggleShareLogBtn">보기</button></div>
+            </div>
+            <div class="history-box" id="shareLogBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">친구 관리</div>
+          <div class="list-card">
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">친구찾기</div>
+                <div class="list-desc" id="friendSearchResult">BS1 (1232)</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="findFriendBtn">다시 찾기</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">친구추가 추천</div>
+                <div class="list-desc" id="friendAddResult">BTS (9999)</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn primary" id="addSuggestedFriendBtn">추가</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">친구목록</div>
+                <div class="list-desc"><span class="friend-chip" id="friendCountChip">0명</span></div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="toggleFriendListBtn">보기</button></div>
+            </div>
+            <div class="history-box" id="friendListBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">그룹 관리</div>
+          <div class="list-card">
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">내 그룹</div>
+                <div class="list-desc" id="myGroupSummary">내 그룹 (0)</div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="toggleGroupListBtn">보기</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main"><div class="list-title">그룹생성</div><div class="list-desc">새 스터디 그룹을 만들 수 있어요.</div></div>
+              <div class="list-actions"><button class="tiny-btn primary" id="createGroupBtn">생성</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main"><div class="list-title">그룹찾기</div><div class="list-desc" id="groupSearchResult">BS0</div></div>
+              <div class="list-actions"><button class="tiny-btn" id="findGroupBtn">찾기</button></div>
+            </div>
+            <div class="list-row">
+              <div class="list-main"><div class="list-title">그룹추가</div><div class="list-desc">찾은 그룹에 참여할 수 있어요.</div></div>
+              <div class="list-actions"><button class="tiny-btn" id="joinFoundGroupBtn">추가</button></div>
+            </div>
+            <div class="history-box" id="groupListBox"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">내가방</div>
+          <div class="list-card">
+            <div class="list-row">
+              <div class="list-main">
+                <div class="list-title">프로필 이모티콘</div>
+                <div class="list-desc">현재 장착: <span id="bagEmoji">😎</span></div>
+              </div>
+              <div class="list-actions"><button class="tiny-btn" id="bagEmojiBtn">변경</button></div>
+            </div>
+            <div style="height:10px"></div>
+            <div class="theme-grid" id="themeGrid"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">학습 통계</div>
+          <div class="stats">
+            <div class="stat"><div class="k">총 테스트 횟수</div><div class="v" id="profileTests">0</div></div>
+            <div class="stat"><div class="k">총 카드 수</div><div class="v" id="profileCards">0</div></div>
+            <div class="stat"><div class="k">총 노트 수</div><div class="v" id="profileNotes">0</div></div>
+            <div class="stat"><div class="k">암기 완료 카드</div><div class="v" id="profileArchived">0</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-more">
+        <div class="card">
+          <div class="section-title">노트 생성 / 단어 추가</div>
+          <input class="input" id="noteNameInput" placeholder="노트 이름 예: 수능단어 중급" />
+          <div style="height:10px"></div>
+          <select class="select" id="noteCategoryInput">
+            <option value="사용자 노트">사용자 노트</option>
+            <option value="학습">학습</option>
+            <option value="회화">회화</option>
+            <option value="업무">업무</option>
+          </select>
+          <div style="height:10px"></div>
+          <textarea class="textarea" id="bulkInput" placeholder="resume	이력서&#10;applicant	지원자, 신청자&#10;requirement	필요조건, 요건"></textarea>
+          <div class="small" style="margin-top:8px">한 줄에 하나씩 입력하세요. 단어와 뜻은 탭(Tab)만 구분자로 인식합니다.</div>
+          <div style="height:12px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn primary" id="saveNoteBtn">새 노트 저장</button>
+            <button class="btn secondary" id="appendBtn">현재 노트에 추가</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">파일 적용 방법</div>
+          <div class="small">1) 엑셀 / 구글시트에서 <b>단어</b>, <b>뜻</b> 2열을 탭으로 복사합니다.<br>2) 붙여넣기 후 노트 이름과 분류를 선택합니다.<br>3) 저장하면 10개씩 카드팩이 자동 구성됩니다.</div>
+          <div style="height:12px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn ghost" id="sampleBtn">샘플 채우기</button>
+            <button class="btn red" id="resetBtn">전체 초기화</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    
+    <div class="modal-backdrop" id="shareModal">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title" id="shareModalTitle">노트 공유</div>
+        <div class="sheet-sub" id="shareModalSub">공유할 대상을 선택하고 노트를 골라주세요.</div>
+        <div class="sheet-targets" id="shareTargetList"></div>
+        <div class="sheet-list" id="shareNoteList"></div>
+        <div class="sheet-note-preview" id="shareNotePreview" style="display:none">
+          <div class="preview-title">선택한 노트 미리보기</div>
+          <div class="preview-items" id="sharePreviewItems"></div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn secondary" id="shareModalCancelBtn">취소</button>
+          <button class="btn primary" id="shareModalConfirmBtn">공유하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-target="home"><div class="nav-icon">📚</div><div>노트 홈</div></button>
+      <button class="nav-btn" data-target="review"><div class="nav-icon">🧠</div><div>테스팅</div></button>
+      <button class="nav-btn" data-target="profile"><div class="nav-icon">👤</div><div>내정보</div></button>
+      <button class="nav-btn" data-target="more"><div class="nav-icon">☰</div><div>더보기</div></button>
+    </nav>
+  </div>
+<script>
+(() => {
+  const STORAGE_KEY = "breakflip-memorizer-v3";
+  const PACK_SIZE = 10;
+  const sampleSets = {
+    "수능단어 초급": `resume\t이력서
+applicant\t지원자, 신청자
+requirement\t필요조건, 요건
+meet\t만족시키다
+career\t경력
+submit\t제출하다
+deadline\t마감일
+interview\t면접
+qualification\t자격
+strength\t강점
+weakness\t약점
+salary\t급여`,
+    "초급 영어회화": `airport\t공항
+luggage\t짐, 수하물
+reservation\t예약
+receipt\t영수증
+discount\t할인
+change\t잔돈
+direction\t방향
+entrance\t입구
+departure\t출발
+arrival\t도착`,
+    "ISMS 실기 준비": `자산 식별\t보호대상 정보자산을 목록화하고 책임자를 지정하는 활동
+위험 평가\t자산, 위협, 취약점을 분석하여 위험도를 산정하는 절차
+접근통제\t인가된 사용자만 정보자산에 접근하도록 제한하는 통제
+로그 관리\t시스템 행위 기록을 생성, 보관, 점검하는 활동
+백업 정책\t복구 가능성을 확보하기 위한 백업 기준과 절차
+취약점 점검\t시스템의 보안 취약한 부분을 진단하고 조치하는 과정`,
+    "비즈니스 영어": `proposal\t제안서
+contract\t계약
+invoice\t송장, 청구서
+stakeholder\t이해관계자
+deadline\t마감일
+deliverable\t산출물
+agreement\t합의, 계약
+revision\t수정본
+negotiation\t협상
+confidential\t기밀의`
+  };
+
+  const now = () => Date.now();
+  const uid = () => Math.random().toString(36).slice(2,10);
+  const $ = (id) => document.getElementById(id);
+  const screens = {home:$("screen-home"),note:$("screen-note"),review:$("screen-review"),profile:$("screen-profile"),more:$("screen-more")};
+
+  function parseBulk(text){
+    return text.split(/\n+/).map(v=>v.replace(/\r/g,'').trim()).filter(Boolean).map(line=>{
+      const parts = line.split('\t');
+      return { word:(parts[0]||'').trim(), meaning:parts.slice(1).join(' ').trim() };
+    }).filter(v=>v.word && v.meaning);
+  }
+
+  function makeCard(word, meaning){
+    return {id:uid(), word, meaning, archived:false, remind:true, history:{wrong:0, normal:0, perfect:0}, lastResult:null, reviewCount:0, testCount:0};
+  }
+
+  function makeDefaultState(){
+    const notes = Object.entries(sampleSets).map(([name, raw], idx) => ({
+      id: uid(),
+      name,
+      category: idx === 0 ? '학습' : idx === 1 ? '회화' : idx === 2 ? '학습' : '업무',
+      description: idx === 0 ? '반복 암기' : idx === 1 ? '회화 표현' : idx === 2 ? '개념 정리' : '업무 표현',
+      createdAt: now() - idx * 10000,
+      testsDone: 0,
+      remindCount: 0,
+      currentPack: 0,
+      cards: parseBulk(raw).map(v => makeCard(v.word, v.meaning))
+    }));
+    return {
+      activeNoteId: notes[0].id,
+      settings:{reverse:false, fullReveal:false},
+      stats:{totalTests:0},
+      profile:{
+        userId:`BF-${Math.floor(1000 + Math.random()*9000)}`,
+        nickname:'00000',
+        emoji:'😎',
+        points:999,
+        streak:0,
+        lastAttendance:'',
+        lastDailyMissionClaim:'',
+        pointHistory:[{id:uid(), label:'가입 보너스', amount:999, at:now()}],
+        shares:{friend:0, group:0, public:0},
+        shareLogs:[],
+        friends:[{id:uid(), name:'BS0', score:1232},{id:uid(), name:'BTS', score:9999}],
+        groups:[{id:uid(), name:'BS0', members:3}],
+        foundFriend:'BS1 (1232)',
+        suggestedFriend:'BTS (9999)',
+        foundGroup:'BS0',
+        theme:'ocean',
+        ownedThemes:['ocean','forest','sunset']
+      },
+      notes
+    };
+  }
+
+  function upgradeState(parsed){
+    if(!parsed || !Array.isArray(parsed.notes)) return makeDefaultState();
+    parsed.stats ||= {totalTests:0};
+    parsed.settings ||= {reverse:false, fullReveal:false};
+    parsed.profile ||= {};
+    parsed.profile.userId ||= `BF-${Math.floor(1000 + Math.random()*9000)}`;
+    parsed.profile.nickname ||= '00000';
+    parsed.profile.emoji ||= '😎';
+    parsed.profile.points = Number.isFinite(parsed.profile.points) ? parsed.profile.points : 999;
+    parsed.profile.streak ||= 0;
+    parsed.profile.lastAttendance ||= '';
+    parsed.profile.lastDailyMissionClaim ||= '';
+    parsed.profile.pointHistory = Array.isArray(parsed.profile.pointHistory) ? parsed.profile.pointHistory : [{id:uid(), label:'가입 보너스', amount:parsed.profile.points || 999, at:now()}];
+    parsed.profile.shares ||= {friend:0, group:0, public:0};
+    parsed.profile.shareLogs = Array.isArray(parsed.profile.shareLogs) ? parsed.profile.shareLogs : [];
+    parsed.profile.friends = Array.isArray(parsed.profile.friends) ? parsed.profile.friends : [{id:uid(), name:'BS0', score:1232},{id:uid(), name:'BTS', score:9999}];
+    parsed.profile.groups = Array.isArray(parsed.profile.groups) ? parsed.profile.groups : [{id:uid(), name:'BS0', members:3}];
+    parsed.profile.foundFriend ||= 'BS1 (1232)';
+    parsed.profile.suggestedFriend ||= 'BTS (9999)';
+    parsed.profile.foundGroup ||= 'BS0';
+    parsed.profile.theme ||= 'ocean';
+    parsed.profile.ownedThemes = Array.isArray(parsed.profile.ownedThemes) && parsed.profile.ownedThemes.length ? parsed.profile.ownedThemes : ['ocean','forest','sunset'];
+    parsed.notes = parsed.notes.map((n, idx) => {
+      const note = {...n};
+      note.category ||= '사용자 노트';
+      note.description ||= '사용자 노트';
+      note.testsDone ||= 0;
+      note.remindCount ||= 0;
+      note.currentPack ||= 0;
+      note.cards = (note.cards || []).map(c => ({
+        id: c.id || uid(),
+        word: c.word || '',
+        meaning: c.meaning || '',
+        archived: !!c.archived,
+        remind: c.remind !== false,
+        history: {wrong: c.history?.wrong || 0, normal: c.history?.normal || 0, perfect: c.history?.perfect || 0},
+        lastResult: c.lastResult || null,
+        reviewCount: c.reviewCount || 0,
+        testCount: c.testCount || 0
+      })).filter(c => c.word && c.meaning);
+      return note;
+    });
+    return parsed;
+  }
+
+  function loadState(){
+    try{ return upgradeState(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+    catch(e){ return makeDefaultState(); }
+  }
+
+  let state = loadState();
+  let reviewQueue = [];
+  let reviewIndex = 0;
+  let reviewSelections = [];
+  let reviewCommitted = [];
+  let currentReviewScope = { mode:'note', packIndex:0, totalPacks:1, noteId:null };
+  let peekDrag = {active:false, startX:0};
+  let shareModalState = {open:false, type:null, targetId:null, noteId:null};
+
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function profile(){ return state.profile; }
+  function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function addPoints(amount, label){
+    const p = profile();
+    p.points += amount;
+    p.pointHistory.unshift({id:uid(), label, amount, at:now()});
+  }
+  function applyTheme(){
+    document.documentElement.setAttribute('data-theme', profile().theme || 'ocean');
+  }
+  function activeNote(){ return state.notes.find(n => n.id === state.activeNoteId) || state.notes[0] || null; }
+  function allCards(){ return state.notes.flatMap(n => n.cards); }
+  function escapeHtml(str){ return String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function showToast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add('show'); clearTimeout(showToast.t); showToast.t=setTimeout(()=>el.classList.remove('show'),1800); }
+  function switchScreen(name){ Object.values(screens).forEach(s=>s.classList.remove('active')); screens[name].classList.add('active'); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.target===name || (name==='note' && b.dataset.target==='home'))); $("heroTitle").textContent = name==='home' ? '노트 홈' : name==='note' ? '노트' : name==='review' ? '테스팅' : name==='profile' ? '내 정보' : '노트 관리'; }
+
+  function liveCards(note){ return note.cards.filter(c => !c.archived); }
+  function needCards(note){ return note.cards.filter(c => !c.archived && c.lastResult !== '완벽'); }
+  function doneCards(note){ return note.cards.filter(c => c.archived || c.lastResult === '완벽'); }
+  function packsForNote(note){
+    const list = liveCards(note);
+    const packs = [];
+    for(let i=0;i<list.length;i+=PACK_SIZE) packs.push(list.slice(i,i+PACK_SIZE));
+    return packs;
+  }
+  function currentPackCards(note){ const packs = packsForNote(note); if(!packs.length) return []; note.currentPack = Math.max(0, Math.min(note.currentPack || 0, packs.length - 1)); return packs[note.currentPack] || []; }
+  function packIndexForReviewPosition(index){ return Math.floor(index / PACK_SIZE); }
+  function itemIndexInPack(index){ return (index % PACK_SIZE) + 1; }
+  function packCardsByIndex(note, packIndex){ const packs = packsForNote(note); return packs[packIndex] || []; }
+  function statsForNote(note){
+    return {
+      total: note.cards.length,
+      packs: Math.ceil(Math.max(1, liveCards(note).length) / PACK_SIZE),
+      remindCount: note.remindCount || 0,
+      need: needCards(note).length,
+      done: doneCards(note).length,
+      tests: note.testsDone || 0,
+      live: liveCards(note).length
+    };
+  }
+  function overview(){
+    const notes = state.notes;
+    return {
+      totalWords: allCards().length,
+      cardPacks: notes.reduce((acc,n)=>acc + Math.ceil(Math.max(1, liveCards(n).length) / PACK_SIZE), 0),
+      remindCount: notes.reduce((acc,n)=>acc + (n.remindCount || 0), 0),
+      need: notes.reduce((acc,n)=>acc + needCards(n).length, 0),
+      done: notes.reduce((acc,n)=>acc + doneCards(n).length, 0),
+      tests: state.stats.totalTests || 0
+    };
+  }
+
+  function renderHome(){
+    const ov = overview();
+    $("ovTotalWords").textContent = ov.totalWords;
+    $("ovCardPacks").textContent = ov.cardPacks;
+    $("ovRemindCount").textContent = ov.remindCount;
+    $("ovNeedMemorize").textContent = ov.need;
+    $("ovCompleted").textContent = ov.done;
+    $("ovTests").textContent = ov.tests;
+    const wrap = $("topicList"); wrap.innerHTML = '';
+    state.notes.sort((a,b)=>b.createdAt-a.createdAt).forEach(note => {
+      const st = statsForNote(note);
+      const isSelected = state.activeNoteId === note.id;
+      const div = document.createElement('div');
+      div.className = 'topic';
+      div.innerHTML = `
+        <div class="topic-top">
+          <div>
+            <div class="topic-name">${escapeHtml(note.name)}</div>
+            <div class="topic-desc">${escapeHtml(note.description || note.category)}</div>
+          </div>
+          <div class="meta-row">
+            ${isSelected ? '<span class="badge selected">선택됨</span>' : ''}
+            <span class="badge">${escapeHtml(note.category)}</span>
+          </div>
+        </div>
+        <div class="pills" style="margin-top:12px">
+          <span class="pill">전체 ${st.total}</span>
+          <span class="pill">카드팩 ${st.packs}</span>
+          <span class="pill">리마인드 ${st.remindCount}</span>
+          <span class="pill">암기필요 ${st.need}</span>
+          <span class="pill">암기완료 ${st.done}</span>
+          <span class="pill">테스트 ${st.tests}</span>
+        </div>
+        <div class="topic-actions">
+          <button data-act="select" data-note="${note.id}">노트 진입</button>
+          <button data-act="test" data-note="${note.id}">테스팅</button>
+        </div>`;
+      wrap.appendChild(div);
+    });
+    wrap.querySelectorAll('button[data-note]').forEach(btn => btn.addEventListener('click', () => {
+      state.activeNoteId = btn.dataset.note;
+      save();
+      renderAll();
+      if(btn.dataset.act === 'select') switchScreen('note');
+      else startReview('all');
+    }));
+  }
+
+  function renderNote(){
+    const note = activeNote();
+    if(!note) return;
+    const st = statsForNote(note);
+    $("noteTitle").textContent = note.name;
+    $("noteProgress").style.width = `${note.cards.length ? Math.round((st.done / note.cards.length) * 100) : 0}%`;
+    $("noteTotal").textContent = st.total;
+    $("notePacks").textContent = st.packs;
+    $("noteRemindCount").textContent = st.remindCount;
+    $("noteNeed").textContent = st.need;
+    $("noteDone").textContent = st.done;
+    $("noteTests").textContent = st.tests;
+
+    const packWrap = $("packList");
+    const packs = packsForNote(note);
+    note.currentPack = Math.max(0, Math.min(note.currentPack || 0, Math.max(0, packs.length - 1)));
+    packWrap.innerHTML = packs.length ? packs.map((pack, idx) => `<button class="pack-btn ${idx===note.currentPack?'active':''}" data-pack="${idx}">${idx+1}팩 · ${pack.length}장</button>`).join('') : '<div class="empty">현재 카드가 없습니다.</div>';
+    packWrap.querySelectorAll('[data-pack]').forEach(btn => btn.addEventListener('click', () => { note.currentPack = Number(btn.dataset.pack); save(); renderNote(); }));
+
+    const preview = $("currentPackPreview");
+    const cards = currentPackCards(note);
+    preview.innerHTML = cards.length ? cards.map((c, idx) => `
+      <div class="mini-card">
+        <div class="a">${(note.currentPack*PACK_SIZE)+idx+1}. ${escapeHtml(c.word)}</div>
+        <div class="b">${escapeHtml(c.meaning)}</div>
+        <div class="mini-tags">
+          <span class="tag red">틀림 ${c.history.wrong}</span>
+          <span class="tag amber">보통 ${c.history.normal}</span>
+          <span class="tag green">완벽 ${c.history.perfect}</span>
+        </div>
+      </div>`).join('') : '<div class="empty">현재 카드팩에 카드가 없습니다.</div>';
+  }
+
+  function stageText(card){ if(card.history.perfect >= 2) return '안정권'; if(card.history.normal >= 1 || card.history.wrong >= 1) return '반복 강화'; return '초기 학습'; }
+  function setRevealState(){ const content = $("peekContent"); const btn = $("fullToggleBtn"); content.classList.toggle('revealed', !!state.settings.fullReveal); btn.classList.toggle('active', !!state.settings.fullReveal); btn.textContent = state.settings.fullReveal ? '전체보기 해제' : '전체보기'; content.style.setProperty('--peek-progress', state.settings.fullReveal ? '1' : '0'); }
+  function renderReviewCard(){
+    const card = reviewQueue[reviewIndex];
+    if(!card){ finishReview(); return; }
+    const reversed = !!state.settings.reverse;
+    const currentPack = packIndexForReviewPosition(reviewIndex) + 1;
+    const totalPacks = currentReviewScope.totalPacks || Math.max(1, Math.ceil(reviewQueue.length / PACK_SIZE));
+    const currentPackCount = packCardsByIndex(activeNote(), currentPack - 1).length || Math.min(PACK_SIZE, reviewQueue.length - ((currentPack - 1) * PACK_SIZE));
+    $("reviewIdx").textContent = `${reviewIndex + 1} / ${reviewQueue.length}`;
+    $("reviewProgress").style.width = `${Math.round((reviewIndex / reviewQueue.length) * 100)}%`;
+    $("reviewPackProgress").textContent = `${currentPack}팩 / ${totalPacks}팩 · ${itemIndexInPack(reviewIndex)} / ${currentPackCount}`;
+    $("reviewBadge").textContent = stageText(card);
+    $("reviewWord").textContent = reversed ? card.meaning : card.word;
+    $("reviewSub").textContent = reversed ? '반대 모드 · 뜻을 보고 단어를 떠올리세요.' : '기본 모드 · 단어를 보고 뜻을 떠올리세요.';
+    $("peekLabel").textContent = reversed ? '쪼아보기 · 단어' : '쪼아보기 · 뜻';
+    $("peekText").textContent = reversed ? card.word : card.meaning;
+    $("histWrong").textContent = `틀림 ${card.history.wrong}회`;
+    $("histNormal").textContent = `보통 ${card.history.normal}회`;
+    $("histPerfect").textContent = `완벽 ${card.history.perfect}회`;
+    $("algoText").textContent = `평가를 선택해야 다음 카드로 이동할 수 있습니다. 현재 카드 총 테스트 ${card.testCount}회.`;
+    $("reverseBtn").classList.toggle('active', reversed);
+    state.settings.fullReveal = false;
+    setRevealState();
+    resetPeekDrag();
+    syncReviewSelectionUI();
+  }
+
+  function applyResult(card, grade){
+    card.reviewCount += 1;
+    card.testCount += 1;
+    card.lastResult = grade === 'wrong' ? '틀림' : grade === 'normal' ? '보통' : '완벽';
+    card.history[grade] += 1;
+    card.remind = grade !== 'perfect';
+  }
+
+  function startReview(mode='all'){
+    const note = activeNote();
+    if(!note){ showToast('노트를 먼저 선택해 주세요.'); return; }
+    const packs = packsForNote(note);
+    let pool = [];
+    if(mode === 'pack'){
+      pool = currentPackCards(note);
+    } else {
+      note.currentPack = 0;
+      pool = packs.flat();
+    }
+    reviewQueue = pool.slice();
+    if(!reviewQueue.length){ showToast('현재 테스트할 카드가 없습니다.'); return; }
+    reviewIndex = 0;
+    reviewSelections = new Array(reviewQueue.length).fill(null);
+    reviewCommitted = new Array(reviewQueue.length).fill(false);
+    currentReviewScope = {mode, packIndex: 0, totalPacks: Math.max(1, packs.length), noteId: note.id};
+    note.testsDone = (note.testsDone || 0) + 1;
+    state.stats.totalTests = (state.stats.totalTests || 0) + 1;
+    save();
+    renderAll();
+    renderReviewCard();
+    switchScreen('review');
+  }
+
+  function syncReviewSelectionUI(){
+    const selected = reviewSelections[reviewIndex];
+    const box = $("reviewWordBox");
+    box.classList.remove('selected-wrong','selected-normal','selected-perfect');
+    document.querySelectorAll('[data-review-grade]').forEach(btn => { btn.classList.toggle('active', btn.dataset.reviewGrade === selected); });
+    if(selected) box.classList.add(`selected-${selected}`);
+    const nextBtn = $("reviewNextBtn");
+    nextBtn.disabled = !selected;
+    nextBtn.classList.toggle('enabled', !!selected);
+    $("reviewPrevBtn").disabled = reviewIndex === 0;
+    $("reviewPrevBtn").style.opacity = reviewIndex === 0 ? '.45' : '1';
+  }
+
+  function nextReview(){
+    if(!reviewSelections[reviewIndex]){ showToast('먼저 틀림 / 보통 / 완벽 중 하나를 선택해 주세요.'); return; }
+    if(!reviewCommitted[reviewIndex]){ applyResult(reviewQueue[reviewIndex], reviewSelections[reviewIndex]); reviewCommitted[reviewIndex] = true; }
+    const currentPack = packIndexForReviewPosition(reviewIndex);
+    const isLastCard = reviewIndex >= reviewQueue.length - 1;
+    const isEndOfPack = itemIndexInPack(reviewIndex) === Math.min(PACK_SIZE, reviewQueue.length - (currentPack * PACK_SIZE));
+    if(isLastCard){ finishReview(); return; }
+    if(currentReviewScope.mode !== 'pack' && isEndOfPack){
+      const nextPack = currentPack + 2;
+      const totalPacks = currentReviewScope.totalPacks || 1;
+      if(confirm(`${currentPack + 1}번째 카드팩을 마쳤습니다. ${nextPack}번째 카드팩으로 이어서 테스트할까요?`)){
+        reviewIndex += 1;
+      } else {
+        finishReview();
+        return;
+      }
+    } else {
+      reviewIndex += 1;
+    }
+    save();
+    renderAll();
+    renderReviewCard();
+  }
+
+  function finishReview(){
+    save();
+    renderAll();
+    switchScreen('note');
+    showToast('테스팅을 마쳤습니다.');
+  }
+
+  function organizeReminder(){
+    const note = activeNote();
+    if(!note){ showToast('노트를 먼저 선택해 주세요.'); return; }
+    let archived = 0;
+    note.cards.forEach(card => {
+      if(card.archived) return;
+      if(card.lastResult === '완벽'){
+        card.archived = true;
+        card.remind = false;
+        archived += 1;
+      } else {
+        card.remind = true;
+      }
+    });
+    note.remindCount = (note.remindCount || 0) + 1;
+    const packs = packsForNote(note);
+    if(note.currentPack > Math.max(0, packs.length - 1)) note.currentPack = Math.max(0, packs.length - 1);
+    save();
+    renderAll();
+    showToast(`리마인드 완료 · 완벽 ${archived}개 분리`);
+  }
+
+  function setPeekProgress(progress){
+    const content = $("peekContent");
+    if(state.settings.fullReveal){
+      content.style.setProperty('--peek-progress', '1');
+      return;
+    }
+    const safe = Math.max(0, Math.min(1, progress || 0));
+    content.style.setProperty('--peek-progress', String(safe));
+  }
+  function resetPeekDrag(){
+    peekDrag.active = false;
+    if(!state.settings.fullReveal) setPeekProgress(0);
+  }
+  function bindPeekDrag(){
+    const content = $("peekContent");
+    const update = (clientX) => {
+      const rect = content.getBoundingClientRect();
+      const raw = (clientX - rect.left) / Math.max(1, rect.width);
+      setPeekProgress(raw);
+    };
+    content.addEventListener('pointerdown', (e) => {
+      if(state.settings.fullReveal) return;
+      peekDrag.active = true;
+      content.setPointerCapture(e.pointerId);
+      update(e.clientX);
+    });
+    content.addEventListener('pointermove', (e) => {
+      if(!peekDrag.active || state.settings.fullReveal) return;
+      update(e.clientX);
+    });
+    const finish = () => resetPeekDrag();
+    content.addEventListener('pointerup', finish);
+    content.addEventListener('pointercancel', finish);
+    content.addEventListener('pointerleave', () => { if(peekDrag.active) resetPeekDrag(); });
+  }
+
+  function appendCardsToCurrent(parsed){
+    const note = activeNote();
+    if(!note){ showToast('활성 노트가 없습니다.'); return; }
+    note.cards.push(...parsed.map(v => makeCard(v.word, v.meaning)));
+    save();
+    renderAll();
+  }
+
+  function createNewNote(name, category, parsed){
+    const note = {id:uid(), name, category, description:category, createdAt:now(), testsDone:0, remindCount:0, currentPack:0, cards: parsed.map(v => makeCard(v.word, v.meaning))};
+    state.notes.unshift(note);
+    state.activeNoteId = note.id;
+    save();
+    renderAll();
+  }
+
+  function renderPointHistory(){
+    const box = $("pointHistoryBox");
+    const items = profile().pointHistory || [];
+    box.innerHTML = items.length ? items.slice(0,12).map(item => `
+      <div class="list-card">
+        <div class="list-row">
+          <div class="list-main">
+            <div class="list-title">${escapeHtml(item.label)}</div>
+            <div class="list-desc">${new Date(item.at).toLocaleString('ko-KR')}</div>
+          </div>
+          <div class="list-actions"><span class="count-badge">${item.amount > 0 ? '+' : ''}${item.amount}점</span></div>
+        </div>
+      </div>`).join('') : '<div class="empty">포인트 내역이 없습니다.</div>';
+  }
+
+  function renderFriendList(){
+    const box = $("friendListBox");
+    const friends = profile().friends || [];
+    $("friendCountChip").textContent = `${friends.length}명`;
+    box.innerHTML = friends.length ? friends.map((f, idx) => `
+      <div class="list-row">
+        <div class="list-main">
+          <div class="list-title">${escapeHtml(f.name)}</div>
+          <div class="list-desc">점수 ${f.score}</div>
+        </div>
+        <div class="list-actions">
+          <button class="tiny-btn" data-friend-remove="${idx}">삭제</button>
+        </div>
+      </div>`).join('') : '<div class="empty">등록된 친구가 없습니다.</div>';
+    box.querySelectorAll('[data-friend-remove]').forEach(btn => btn.addEventListener('click', () => {
+      profile().friends.splice(Number(btn.dataset.friendRemove),1);
+      save(); renderProfile(); showToast('친구를 목록에서 제거했습니다.');
+    }));
+  }
+
+  function renderGroupList(){
+    const box = $("groupListBox");
+    const groups = profile().groups || [];
+    $("myGroupSummary").textContent = groups.length ? `내 그룹 (${groups.length}) : ${groups[0].name}` : '내 그룹 (0)';
+    box.innerHTML = groups.length ? groups.map((g, idx) => `
+      <div class="list-row">
+        <div class="list-main">
+          <div class="list-title">${escapeHtml(g.name)}</div>
+          <div class="list-desc">구성원 ${g.members}명</div>
+        </div>
+        <div class="list-actions">
+          <button class="tiny-btn" data-group-leave="${idx}">나가기</button>
+        </div>
+      </div>`).join('') : '<div class="empty">참여 중인 그룹이 없습니다.</div>';
+    box.querySelectorAll('[data-group-leave]').forEach(btn => btn.addEventListener('click', () => {
+      profile().groups.splice(Number(btn.dataset.groupLeave),1);
+      save(); renderProfile(); showToast('그룹에서 나갔습니다.');
+    }));
+  }
+
+  function renderThemeGrid(){
+    const p = profile();
+    $("themeGrid").innerHTML = p.ownedThemes.map(theme => `
+      <div class="theme-item ${p.theme===theme?'active':''}" data-theme-item="${theme}">
+        <div class="theme-preview ${theme}"></div>
+        <div class="theme-name">${theme==='ocean'?'오션 블루':theme==='forest'?'포레스트': '선셋 오렌지'}</div>
+      </div>`).join('');
+    $("themeGrid").querySelectorAll('[data-theme-item]').forEach(el => el.addEventListener('click', () => {
+      profile().theme = el.dataset.themeItem;
+      applyTheme();
+      save();
+      renderProfile();
+      showToast('테마를 적용했습니다.');
+    }));
+  }
+
+
+  function recipientsForShare(type){
+    if(type === 'friend'){
+      return (profile().friends || []).map((f, idx) => ({id:`friend-${idx}`, label:`${f.name} · ${f.score}점`, raw:f}));
+    }
+    if(type === 'group'){
+      return (profile().groups || []).map((g, idx) => ({id:`group-${idx}`, label:`${g.name} · ${g.members}명`, raw:g}));
+    }
+    return [{id:'public-all', label:'전체 공개', raw:{name:'전체 공개'}}];
+  }
+
+  function shareTypeLabel(type){
+    return type === 'friend' ? '친구 공유' : type === 'group' ? '그룹 공유' : '전체 공유';
+  }
+
+  function renderShareLog(){
+    const logs = profile().shareLogs || [];
+    $("shareLogSummary").textContent = logs.length ? `최근 ${Math.min(logs.length, 5)}건의 공유 기록` : '아직 공유 내역이 없습니다.';
+    const box = $("shareLogBox");
+    box.innerHTML = logs.length ? logs.slice(0,8).map(item => `
+      <div class="share-log-item">
+        <div>
+          <div class="share-log-title">${escapeHtml(item.noteName)}</div>
+          <div class="share-log-meta">${escapeHtml(item.typeLabel)} · ${escapeHtml(item.targetLabel)}</div>
+        </div>
+        <div class="share-log-meta">${new Date(item.at).toLocaleString('ko-KR')}</div>
+      </div>
+    `).join('') : '<div class="empty">공유 내역이 없습니다.</div>';
+  }
+
+  function closeShareModal(){
+    shareModalState = {open:false, type:null, targetId:null, noteId:null};
+    $("shareModal").classList.remove('show');
+  }
+
+  function refreshSharePreview(){
+    const note = state.notes.find(n => n.id === shareModalState.noteId);
+    const preview = $("shareNotePreview");
+    if(!note){
+      preview.style.display = 'none';
+      return;
+    }
+    const sample = note.cards.slice(0,3).map((c, idx) => `${idx+1}. ${c.word} · ${c.meaning}`).join('<br>');
+    $("sharePreviewItems").innerHTML = `${escapeHtml(note.category)} / 총 ${note.cards.length}장<br>${sample}`;
+    preview.style.display = 'block';
+  }
+
+  function renderShareModal(){
+    const type = shareModalState.type;
+    const targets = recipientsForShare(type);
+    $("shareModalTitle").textContent = `${shareTypeLabel(type)} · 노트 선택`;
+    $("shareModalSub").textContent = type === 'friend' ? '공유할 친구와 노트를 선택하세요.' : type === 'group' ? '공유할 그룹과 노트를 선택하세요.' : '공개할 노트를 선택하세요.';
+    $("shareTargetList").innerHTML = targets.length ? targets.map(t => `
+      <button class="sheet-target ${shareModalState.targetId===t.id?'active':''}" data-share-target="${t.id}">${escapeHtml(t.label)}</button>
+    `).join('') : '<div class="empty">공유 가능한 대상이 없습니다.</div>';
+    const activeTargetExists = targets.some(t => t.id === shareModalState.targetId);
+    if(!activeTargetExists && targets.length) shareModalState.targetId = targets[0].id;
+
+    $("shareNoteList").innerHTML = state.notes.length ? state.notes.map(note => {
+      const st = statsForNote(note);
+      const preview = note.cards.slice(0,2).map(c => `${c.word} · ${c.meaning}`).join(' / ');
+      return `
+      <button class="sheet-option ${shareModalState.noteId===note.id?'active':''}" data-share-note="${note.id}">
+        <div class="sheet-main">
+          <div class="sheet-name">${escapeHtml(note.name)}</div>
+          <div class="sheet-meta">${escapeHtml(note.category)} · ${st.total}장 · 카드팩 ${st.packs}</div>
+          <div class="sheet-meta">${escapeHtml(preview)}</div>
+        </div>
+        <div class="sheet-badge">${state.activeNoteId===note.id ? '선택 노트' : '노트'}</div>
+      </button>`;
+    }).join('') : '<div class="empty">공유할 노트가 없습니다.</div>';
+
+    document.querySelectorAll('[data-share-target]').forEach(btn => btn.addEventListener('click', () => {
+      shareModalState.targetId = btn.dataset.shareTarget;
+      renderShareModal();
+    }));
+    document.querySelectorAll('[data-share-note]').forEach(btn => btn.addEventListener('click', () => {
+      shareModalState.noteId = btn.dataset.shareNote;
+      renderShareModal();
+    }));
+    refreshSharePreview();
+  }
+
+  function openShareModal(type){
+    const targets = recipientsForShare(type);
+    if(!targets.length){
+      showToast(type === 'friend' ? '먼저 친구를 추가해 주세요.' : type === 'group' ? '먼저 그룹에 가입해 주세요.' : '공개할 대상이 없습니다.');
+      return;
+    }
+    shareModalState = {
+      open:true,
+      type,
+      targetId:targets[0]?.id || null,
+      noteId:state.activeNoteId || state.notes[0]?.id || null
+    };
+    renderShareModal();
+    $("shareModal").classList.add('show');
+  }
+
+  function confirmShareModal(){
+    const type = shareModalState.type;
+    const note = state.notes.find(n => n.id === shareModalState.noteId);
+    const targets = recipientsForShare(type);
+    const target = targets.find(t => t.id === shareModalState.targetId);
+    if(!note){ showToast('공유할 노트를 선택해 주세요.'); return; }
+    if(!target){ showToast('공유 대상을 선택해 주세요.'); return; }
+    profile().shares[type] = (profile().shares[type] || 0) + 1;
+    profile().shareLogs.unshift({
+      id: uid(),
+      type,
+      typeLabel: shareTypeLabel(type),
+      targetLabel: target.label,
+      noteId: note.id,
+      noteName: note.name,
+      at: now()
+    });
+    addPoints(type === 'public' ? 15 : 10, `${shareTypeLabel(type)} 보상`);
+    save();
+    renderProfile();
+    closeShareModal();
+    showToast(`"${note.name}" 노트를 ${target.label} 대상으로 공유했어요.`);
+  }
+
+  function renderProfile(){
+    const p = profile();
+    $("profileEmojiLarge").textContent = p.emoji;
+    $("profileNicknameTop").textContent = p.nickname;
+    $("profileUserId").textContent = `${p.userId} · 로그인 가정 계정`;
+    $("profileNicknameInline").textContent = p.nickname;
+    $("profileEmojiInline").textContent = p.emoji;
+    $("bagEmoji").textContent = p.emoji;
+    $("profilePoints").textContent = p.points;
+    $("profileStreak").textContent = `${p.streak}일`;
+    $("attendanceState").textContent = p.lastAttendance === todayKey() ? '완료' : '대기';
+    $("attendanceDesc").textContent = p.lastAttendance === todayKey() ? '오늘 출석 보상을 이미 받았어요.' : '오늘 출석하고 포인트 30점을 받아보세요.';
+    const dailyReady = (state.stats.totalTests || 0) >= 1 && p.lastDailyMissionClaim !== todayKey();
+    $("dailyMissionState").textContent = dailyReady ? '수령 가능' : (p.lastDailyMissionClaim === todayKey() ? '완료' : '진행중');
+    $("dailyMissionDesc").textContent = p.lastDailyMissionClaim === todayKey() ? '오늘 일일 미션 보상을 받았습니다.' : '오늘 테스트 1회 이상 완료 시 50점 지급';
+    $("shareFriendDesc").textContent = `친구 공유 ${p.shares.friend || 0}회`;
+    $("shareGroupDesc").textContent = `그룹 공유 ${p.shares.group || 0}회`;
+    $("sharePublicDesc").textContent = `전체 공개 ${p.shares.public || 0}회`;
+    $("friendSearchResult").textContent = p.foundFriend || '검색 결과 없음';
+    $("friendAddResult").textContent = p.suggestedFriend || '추천 친구 없음';
+    $("groupSearchResult").textContent = p.foundGroup || '검색 결과 없음';
+    $("profileTests").textContent = state.stats.totalTests || 0;
+    $("profileCards").textContent = allCards().length;
+    $("profileNotes").textContent = state.notes.length;
+    $("profileArchived").textContent = allCards().filter(c => c.archived || c.lastResult === '완벽').length;
+    renderPointHistory();
+    renderFriendList();
+    renderGroupList();
+    renderShareLog();
+    renderThemeGrid();
+  }
+
+  function renderAll(){ renderHome(); renderNote(); renderProfile(); }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { if(btn.dataset.target === 'review'){ startReview('all'); return; } switchScreen(btn.dataset.target); }));
+  $("openPackTestBtn").addEventListener('click', () => startReview('pack'));
+  $("organizeBtn").addEventListener('click', organizeReminder);
+  document.querySelectorAll('[data-review-grade]').forEach(btn => btn.addEventListener('click', () => { reviewSelections[reviewIndex] = btn.dataset.reviewGrade; syncReviewSelectionUI(); }));
+  $("reviewNextBtn").addEventListener('click', nextReview);
+  $("reviewPrevBtn").addEventListener('click', () => { if(reviewIndex === 0) return; reviewIndex -= 1; renderReviewCard(); });
+  $("reverseBtn").addEventListener('click', () => { state.settings.reverse = !state.settings.reverse; save(); renderReviewCard(); });
+  $("fullToggleBtn").addEventListener('click', () => { state.settings.fullReveal = !state.settings.fullReveal; setRevealState(); if(!state.settings.fullReveal) resetPeekDrag(); save(); });
+
+  $("saveNoteBtn").addEventListener('click', () => {
+    const parsed = parseBulk($("bulkInput").value.trim());
+    if(!parsed.length){ showToast('단어 데이터를 먼저 입력해 주세요.'); return; }
+    const name = $("noteNameInput").value.trim() || `새 노트 ${state.notes.length + 1}`;
+    const category = $("noteCategoryInput").value;
+    createNewNote(name, category, parsed);
+    showToast(`노트 "${name}"를 생성했습니다.`);
+  });
+
+  $("appendBtn").addEventListener('click', () => {
+    const parsed = parseBulk($("bulkInput").value.trim());
+    if(!parsed.length){ showToast('추가할 단어를 입력해 주세요.'); return; }
+    appendCardsToCurrent(parsed);
+    showToast(`${parsed.length}개 카드를 현재 노트에 추가했습니다.`);
+  });
+
+  $("sampleBtn").addEventListener('click', () => {
+    $("noteNameInput").value = '수능단어 중급';
+    $("noteCategoryInput").value = '학습';
+    $("bulkInput").value = sampleSets['수능단어 초급'];
+    showToast('샘플 데이터를 채웠습니다.');
+  });
+
+  $("resetBtn").addEventListener('click', () => {
+    if(confirm('전체 데이터를 초기화할까요?')){
+      state = makeDefaultState();
+      save();
+      renderAll();
+      switchScreen('home');
+      showToast('초기화되었습니다.');
+    }
+  });
+
+
+  function promptNickname(){
+    const name = prompt('새 별명을 입력하세요.', profile().nickname);
+    if(name && name.trim()){
+      profile().nickname = name.trim().slice(0, 12);
+      save(); renderProfile(); showToast('별명이 변경되었습니다.');
+    }
+  }
+
+  function promptEmoji(){
+    const emoji = prompt('프로필 이모티콘을 입력하세요. 예: 😎', profile().emoji);
+    if(emoji && emoji.trim()){
+      profile().emoji = emoji.trim().slice(0,2);
+      save(); renderProfile(); showToast('이모티콘이 변경되었습니다.');
+    }
+  }
+
+  function doAttendanceMission(){
+    if(profile().lastAttendance === todayKey()){ showToast('오늘 출석은 이미 완료했어요.'); return; }
+    profile().lastAttendance = todayKey();
+    profile().streak += 1;
+    addPoints(30, '출석 미션');
+    save(); renderProfile(); showToast('출석 미션 완료 · 30점 지급');
+  }
+
+  function claimDailyMission(){
+    if(profile().lastDailyMissionClaim === todayKey()){ showToast('오늘 일일 미션 보상을 이미 받았어요.'); return; }
+    if((state.stats.totalTests || 0) < 1){ showToast('테스트를 1회 이상 완료해야 받을 수 있어요.'); return; }
+    profile().lastDailyMissionClaim = todayKey();
+    addPoints(50, '일일 미션');
+    save(); renderProfile(); showToast('일일 미션 완료 · 50점 지급');
+  }
+
+  function cycleFriendSearch(){
+    const pool = ['BS1 (1232)','ALPHA (884)','MEMO77 (4510)','WORDUP (632)'];
+    profile().foundFriend = pool[Math.floor(Math.random()*pool.length)];
+    save(); renderProfile(); showToast('친구 검색 결과를 갱신했습니다.');
+  }
+
+  function addSuggestedFriend(){
+    const label = profile().suggestedFriend || 'BTS (9999)';
+    const name = label.split(' (')[0];
+    if(profile().friends.some(f => f.name === name)){ showToast('이미 친구 목록에 있어요.'); return; }
+    profile().friends.push({id:uid(), name, score:Number((label.match(/\((\d+)\)/)||[])[1]||0)});
+    addPoints(10, '친구 추가');
+    save(); renderProfile(); showToast(`${name}님을 친구에 추가했습니다.`);
+  }
+
+  function shareAction(type){
+    openShareModal(type);
+  }
+
+  function createGroup(){
+    const name = prompt('생성할 그룹명을 입력하세요.', `스터디${profile().groups.length + 1}`);
+    if(!name || !name.trim()) return;
+    profile().groups.push({id:uid(), name:name.trim(), members:1});
+    addPoints(20, '그룹 생성');
+    save(); renderProfile(); showToast('새 그룹을 만들었습니다.');
+  }
+
+  function findGroup(){
+    const pool = ['BS0','암기왕','회화스터디','업무영어팀'];
+    profile().foundGroup = pool[Math.floor(Math.random()*pool.length)];
+    save(); renderProfile(); showToast('그룹 검색 결과를 갱신했습니다.');
+  }
+
+  function joinFoundGroup(){
+    const name = profile().foundGroup;
+    if(!name){ showToast('먼저 그룹을 찾아주세요.'); return; }
+    if(profile().groups.some(g => g.name === name)){ showToast('이미 가입한 그룹입니다.'); return; }
+    profile().groups.push({id:uid(), name, members:Math.floor(2 + Math.random()*8)});
+    save(); renderProfile(); showToast(`${name} 그룹에 참여했습니다.`);
+  }
+
+  $("editNicknameBtn").addEventListener('click', promptNickname);
+  $("editNicknameBtn2").addEventListener('click', promptNickname);
+  $("editEmojiBtn").addEventListener('click', promptEmoji);
+  $("editEmojiBtn2").addEventListener('click', promptEmoji);
+  $("bagEmojiBtn").addEventListener('click', promptEmoji);
+  $("attendanceBtn").addEventListener('click', doAttendanceMission);
+  $("attendanceBtn2").addEventListener('click', doAttendanceMission);
+  $("dailyMissionBtn").addEventListener('click', claimDailyMission);
+  $("pointHistoryBtn").addEventListener('click', () => $("pointHistoryBox").classList.toggle('show'));
+  $("toggleFriendListBtn").addEventListener('click', () => $("friendListBox").classList.toggle('show'));
+  $("toggleGroupListBtn").addEventListener('click', () => $("groupListBox").classList.toggle('show'));
+  $("toggleShareLogBtn").addEventListener('click', () => $("shareLogBox").classList.toggle('show'));
+  $("shareModalCancelBtn").addEventListener('click', closeShareModal);
+  $("shareModalConfirmBtn").addEventListener('click', confirmShareModal);
+  $("shareModal").addEventListener('click', (e) => { if(e.target.id === 'shareModal') closeShareModal(); });
+  $("findFriendBtn").addEventListener('click', cycleFriendSearch);
+  $("addSuggestedFriendBtn").addEventListener('click', addSuggestedFriend);
+  $("shareFriendBtn").addEventListener('click', () => shareAction('friend'));
+  $("shareGroupBtn").addEventListener('click', () => shareAction('group'));
+  $("sharePublicBtn").addEventListener('click', () => shareAction('public'));
+  $("createGroupBtn").addEventListener('click', createGroup);
+  $("findGroupBtn").addEventListener('click', findGroup);
+  $("joinFoundGroupBtn").addEventListener('click', joinFoundGroup);
+
+  applyTheme();
+  renderAll();
+  setRevealState();
+  bindPeekDrag();
+  switchScreen('home');
+})();
+</script>
+</body>
+</html>
